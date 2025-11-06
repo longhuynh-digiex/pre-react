@@ -22,8 +22,8 @@ const isPalindrome = (str) => {
     console.log("Pls enter string");
     return;
   }
-
   let reverseString = "";
+
   for (let i = str.length - 1; i >= 0; i--) {
     reverseString += str[i];
   }
@@ -49,11 +49,19 @@ const secondLargest = (arr) => {
   console.log([...mySet][1]);
 };
 
+//evaluateExpression
 const evaluateExpression = (str) => {
   const formattedStr = str.replaceAll(" ", "");
   const nums = [];
   const ops = [];
   let temp = "";
+
+  const priority = {
+    "+": 1,
+    "-": 1,
+    "*": 2,
+    "/": 2,
+  };
 
   const cal = () => {
     let b = nums.pop();
@@ -77,45 +85,52 @@ const evaluateExpression = (str) => {
         break;
     }
   };
+
   for (let i = 0; i < formattedStr.length; i++) {
     if (formattedStr[i].match(/[0-9]/)) {
       temp = temp + formattedStr[i];
-      console.log(temp);
       if (i === formattedStr.length - 1) {
-        console.log({
-          last: formattedStr[i],
-        });
         nums.push(parseInt(temp));
       }
     } else {
-      if (temp.match(/[0-9]/)) nums.push(parseInt(temp));
+      if (
+        formattedStr[i] === "-" &&
+        (i === 0 || ["+", "-", "*", "/", "("].includes(formattedStr[i - 1]))
+      ) {
+        temp = "-";
+        continue;
+      }
+      if (temp.match(/^-?[0-9]+$/)) nums.push(parseInt(temp));
       temp = "";
     }
-    if (["+", "-", "*", "/", "(", ")"].includes(formattedStr[i])) {
+
+    if (formattedStr[i] === "(") {
       ops.push(formattedStr[i]);
-      if (formattedStr[i] === ")") {
-        ops.pop();
-        while (ops.length && ops[ops.length - 1] != "(") {
-          cal();
-        }
-        ops.pop();
+    } else if (formattedStr[i] === ")") {
+      while (ops.length && ops[ops.length - 1] !== "(") {
+        cal();
       }
+      ops.pop();
+    }
+
+    if (["+", "-", "*", "/"].includes(formattedStr[i])) {
+      while (
+        ops.length &&
+        priority[ops[ops.length - 1]] >= priority[formattedStr[i]]
+      ) {
+        cal();
+      }
+      ops.push(formattedStr[i]);
     }
   }
+
   while (ops.length) {
     cal();
   }
-  console.log(ops);
-
-  console.log(nums);
-  //   console.log(ops);
-
-  //   return new Function('return ' + str)()
+  console.log(nums[0]);
 };
 
-// fibonacciGenerator(5);
-// isPalindrome("121");
-// secondLargest([12, 3, 3, 2, 22, 2, 12312323,0]);
-evaluateExpression("10 * (2 + 3) * (2)");
-
-// console.log(eval("(1+2) * (3 +  5 )"));
+fibonacciGenerator(50);
+isPalindrome("121");
+secondLargest([12, 3, 3, 2, 22, 2, 12312323, 0]);
+evaluateExpression("(3  ) * -4");
